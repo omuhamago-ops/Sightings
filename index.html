@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish Sightings by Habitat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Noto Sans for text. Alegreya is only a stand-in until the FF Celeste web font files are added to /fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Alegreya:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* VOICE quiet field notebook / IDEA a painted sighting sheet from the meadow / PICTURE habitat vignettes, painted dots, drawn fish
+     COLOUR white paper, cream specks, meadow greens, sand gold, ink green / TYPE FF Celeste titles, Noto Sans text / LAYOUT one sheet, pop-up over it */
+  @font-face { font-family: "FF Celeste"; font-weight: 400 700; font-display: swap;
+    src: local("FF Celeste"), local("FFCeleste-Regular"), local("Celeste OT"), url("fonts/FFCeleste-Regular.woff2") format("woff2"), url("fonts/FFCeleste-Regular.woff") format("woff"); }
+  :root { --ink: #023D30; --soft: #5E7A70; --line: #E6DCC4; --band: #F7F2E6; --gold: #D88F29; --cream: #F1E0B2;
+          --title: "FF Celeste", "Alegreya", Georgia, serif; --text: "Noto Sans", system-ui, sans-serif; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; color: var(--ink); background: #fff; }
+  body { font: 16px/1.5 var(--text); -webkit-tap-highlight-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: clamp(18px, 4vw, 40px) clamp(14px, 4vw, 40px) 28px; }
+  .intro { color: var(--soft); margin: 0 0 22px; font-size: clamp(14px, 1.6vw, 17px); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); align-items: center; }
+  .head { border-bottom: 2px solid var(--line); padding-bottom: 10px; margin-bottom: 4px; }
+  .hab { text-align: center; padding: 0 3px; }
+  .hab .hn { font: 600 clamp(14px, 1.8vw, 19px)/1.15 var(--title); display: block; }
+  .hab small { display: block; color: var(--soft); font-size: clamp(11px, 1.2vw, 13px); margin-top: 3px; line-height: 1.35; }
+  .row { border-radius: 12px; }
+  .row:nth-child(odd) { background: var(--band); }
+  .sp { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 12px; cursor: pointer; border-radius: 10px; width: 100%; }
+  .sp:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .sp > span { isolation: isolate; }
+  .nm { font: 600 clamp(15px, 1.8vw, 19px)/1.15 var(--title); display: block; width: fit-content; position: relative;
+        transform-origin: left center; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  .nm::before { content: ""; position: absolute; inset: -18px -34px; z-index: -1; pointer-events: none;
+        background: radial-gradient(ellipse 50% 50% at 50% 55%, rgba(244,146,44,.62) 20%, rgba(244,146,44,.32) 58%, rgba(244,146,44,0));
+        filter: blur(7px); opacity: 0; transform: scale(.85); transition: opacity .4s ease, transform .5s ease; }
+  .sp:hover .nm, .sp:focus-visible .nm { transform: scale(1.08); }
+  .sp:hover .nm::before, .sp:focus-visible .nm::before { opacity: 1; transform: none; }
+  .sci { font-style: italic; color: var(--soft); font-size: clamp(12px, 1.3vw, 14px); display: block; margin-top: 1px; }
+  .th { flex: none; margin-left: auto; width: clamp(54px, 6.5vw, 72px); height: auto; filter: drop-shadow(0 3px 3px rgba(2,61,48,.18)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .sp:hover .th, .sp:focus-visible .th { transform: scale(1.12) rotate(-3deg); }
+  .cell { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; }
+  .cell b { font-weight: 600; font-size: clamp(12px, 1.4vw, 15px); min-width: 1.6em; }
+  .dash { width: 14px; height: 2px; background: #D6C9A8; border-radius: 2px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 18px; font-size: 14px; }
+  .foot span { display: inline-flex; align-items: center; gap: 8px; }
+  .note { color: var(--soft); font-size: 13px; margin: 12px 0 0; max-width: 70ch; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 0.8fr)); }
+    .sp { padding: 10px 4px 10px 6px; flex-wrap: wrap; row-gap: 4px; }
+    .sp > span { flex-basis: 100%; }
+    .th { width: 46px; margin-left: 0; }
+    .cell { flex-direction: column; gap: 2px; }
+  }
+
+  /* pop-up */
+  #pop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px;
+         background: rgba(255, 255, 255, 0); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
+         visibility: hidden; transition: background .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease, visibility 0s .45s; cursor: pointer; }
+  #pop.on { visibility: visible; background: rgba(255, 255, 255, .86); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+            transition: background .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease; }
+  .card { text-align: center; color: var(--ink); max-width: 640px; width: 100%; }
+  .card img { display: block; margin: 0 auto; height: auto; max-height: 36vh; object-fit: contain;
+              filter: drop-shadow(0 18px 18px rgba(2,61,48,.18)); transform: translateY(24px) scale(.82) rotate(-2deg); opacity: 0;
+              transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s ease; }
+  #pop.on .card img { transform: none; opacity: 1; }
+  .card .t { opacity: 0; transform: translateY(10px); transition: opacity .4s ease .12s, transform .45s ease .12s; }
+  #pop.on .card .t { opacity: 1; transform: none; }
+  .card h2 { margin: 16px 0 4px; font: 600 clamp(24px, 3.4vw, 36px)/1.1 var(--title); }
+  .card .s { color: var(--soft); font-size: clamp(13px, 1.5vw, 15px); }
+  .card .look { margin: 12px auto 0; max-width: 42ch; font-size: clamp(14px, 1.5vw, 16px); }
+  .card .look b { color: #A95F1A; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="intro">Each dot shows how many times a species appeared on camera at each site. Tap a fish to see it up close.</p>
+
+  <div class="grid head" id="head"><div></div></div>
+  <div id="rows"></div>
+
+  <div class="foot"><span id="lg"></span></div>
+  <p class="note">Sightings are moments a species appeared on video, not counts of individual fish; the same fish can be seen more than once. Totals also depend on how long each site was filmed. Goatfish are grouped as <i>Mullus</i> sp.; uncertain identifications are left out.</p>
+</div>
+
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pn" tabindex="-1">
+  <div class="card">
+    <img id="pi" alt="">
+    <div class="t">
+      <h2 id="pn"></h2>
+      <div class="s" id="ps"></div>
+      <p class="look" id="pl"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  const SITES = [
+    { key: "meadow", name: "Established meadow", col: "#046650", img: "meadow" },
+    { key: "sand", name: "Bare sand", col: "#B08A4E", img: "sand" },
+    { key: "restored", name: "Restored plot", col: "#16906F", img: "restored" },
+  ];
+  const DATA = {"meadow": {"Diplodus annularis": 12, "Spicara maena": 2, "Serranus scriba": 6, "Chromis chromis": 8, "Symphodus tinca": 3, "Coris julis": 2, "Oblada melanura": 8, "Symphodus roissali": 2, "Diplodus vulgaris": 1, "Mugil cephalus": 1}, "sand": {"Diplodus vulgaris": 1, "Mullus sp.": 12, "Chromis chromis": 1, "Mugil cephalus": 14, "Diplodus annularis": 3, "Oblada melanura": 1, "Symphodus roissali": 1}, "restored": {"Diplodus annularis": 33, "Spondyliosoma cantharus": 1, "Mugil cephalus": 11, "Chromis chromis": 4, "Oblada melanura": 3, "Coris julis": 4, "Diplodus vulgaris": 5, "Mullus sp.": 1, "Symphodus roissali": 5, "Serranus scriba": 4, "Symphodus tinca": 3, "Centrolabrus exoletus": 1}};
+  // [scientific, common, image file, relative drawing size (1 = largest), family, what to look for]
+  const SPECIES = [
+    ["Diplodus annularis", "Annular seabream", "diplodus_annularis", 0.78, "Sparidae, seabreams", "a <b>black ring around the base of the tail</b>, yellowish lower fins and a silvery, deep oval body."],
+    ["Mugil cephalus", "Flathead grey mullet", "mugil_cephalus", 1.0, "Mugilidae, mullets", "a <b>long grey torpedo</b> with dark stripes along the side, a broad flat head and two separate fins on the back."],
+    ["Chromis chromis", "Mediterranean damselfish", "chromis_chromis", 0.6, "Pomacentridae, damselfishes", "a <b>small, very dark fish</b> with a deeply forked tail, often hovering in groups above the meadow."],
+    ["Mullus sp.", "Red mullets (goatfish)", "mullus_sp", 0.85, "Mullidae, goatfishes", "a <b>pinkish-red body</b> with a yellow stripe and <b>two barbels under the chin</b>, used to probe the sand."],
+    ["Oblada melanura", "Saddled seabream", "oblada_melanura", 0.82, "Sparidae, seabreams", "a <b>black saddle at the base of the tail</b>, edged in white, a silvery body and a large eye."],
+    ["Serranus scriba", "Painted comber", "serranus_scriba", 0.8, "Serranidae, sea basses", "dark bars, a <b>blue-violet patch on the belly</b> and <b>squiggly lines on the head</b>."],
+    ["Symphodus roissali", "Five-spotted wrasse", "symphodus_roissali", 0.64, "Labridae, wrasses", "a <b>mottled olive body</b> with a dark spot at the tail base and on the back fin, and a rounded tail."],
+    ["Diplodus vulgaris", "Common two-banded seabream", "diplodus_vulgaris", 0.84, "Sparidae, seabreams", "<b>two black bands</b>, one just behind the head and one at the base of the tail."],
+    ["Symphodus tinca", "East Atlantic peacock wrasse", "symphodus_tinca", 0.85, "Labridae, wrasses", "a <b>green body with rows of red-orange spots</b> and blue lines on the cheek."],
+    ["Coris julis", "Mediterranean rainbow wrasse", "coris_julis", 0.78, "Labridae, wrasses", "a <b>slim body with an orange zigzag stripe</b> (adult males). Females are brown with a pale belly."],
+    ["Spicara maena", "Blotched picarel", "spicara_maena", 0.74, "Sparidae, seabreams", "a blue-grey body with a <b>dark blotch in the middle of the side</b>."],
+    ["Spondyliosoma cantharus", "Black seabream", "spondyliosoma_cantharus", 0.8, "Sparidae, seabreams", "a grey body with <b>fine golden lines</b> running along it."],
+    ["Centrolabrus exoletus", "Rock cook", "centrolabrus_exoletus", 0.6, "Labridae, wrasses", "an orange-brown body, <b>blue lines on the head</b> and a dark band across the tail."],
+  ];
+  const total = s => SITES.reduce((a, x) => a + (DATA[x.key][s] || 0), 0);
+  SPECIES.sort((a, b) => total(b[0]) - total(a[0]));
+  const MAX = Math.max(...SITES.flatMap(x => Object.values(DATA[x.key])));
+
+  function rng(seed) { let r = seed; return () => (r = (r*9301 + 49297) % 233280)/233280; }
+
+  function blob(n, col, seed) {                       // painted dot, area ∝ sightings
+    const r = Math.max(6, 24*Math.sqrt(n/MAX)), s = Math.ceil(r*2 + 8), c = s/2, R = rng(seed);
+    const ph = [R()*6.28, R()*6.28], pts = [];
+    for (let i = 0; i < 28; i++) {
+      const a = i/28*6.283, k = 1 + 0.05*Math.sin(3*a + ph[0]) + 0.03*Math.sin(5*a + ph[1]);
+      pts.push((c + r*k*Math.cos(a)).toFixed(1) + " " + (c + r*k*Math.sin(a)).toFixed(1));
+    }
+    let specks = "";
+    for (let i = 0; i < 2 + r/6; i++) { const a = R()*6.28, q = R()*0.7*r; specks += `<circle cx="${(c + q*Math.cos(a)).toFixed(1)}" cy="${(c + q*Math.sin(a)).toFixed(1)}" r="${(0.7 + R()*0.8).toFixed(1)}" fill="#F1E0B2" opacity=".85"/>`; }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><path d="M ${pts.join(" L ")} Z" fill="#000" opacity=".1" transform="translate(1.5 2)"/><path d="M ${pts.join(" L ")} Z" fill="${col}"/>`
+         + `<path d="M ${c - r*0.6} ${c - r*0.3} Q ${c - r*0.3} ${c - r*0.75} ${c + r*0.25} ${c - r*0.7}" fill="none" stroke="#F1E0B2" stroke-opacity=".55" stroke-width="${Math.max(1, r*0.09).toFixed(1)}" stroke-linecap="round"/>${specks}</svg>`;
+  }
+
+  document.getElementById("head").insertAdjacentHTML("beforeend", SITES.map(x => {
+    const v = Object.values(DATA[x.key]);
+    return `<div class="hab"><span class="hn">${x.name}</span><small>${v.reduce((a, b) => a + b, 0)} sightings<br>${v.length} species</small></div>`;
+  }).join(""));
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = SPECIES.map(([sci, name, file], i) =>
+    `<div class="grid row"><button class="sp" data-i="${i}" aria-haspopup="dialog">
+       <span><span class="nm"></span><span class="sci"></span></span>
+       <img class="th" src="img/thumb/${file}.webp" alt="" aria-hidden="true">
+     </button>` +
+    SITES.map((x, j) => { const n = DATA[x.key][sci] || 0;
+      return `<div class="cell">${n ? blob(n, x.col, i*31 + j*7 + 3) + `<b>${n}</b>` : '<span class="dash" aria-label="not seen"></span>'}</div>`; }).join("") +
+    `</div>`).join("");
+  rows.querySelectorAll(".sp").forEach(b => {
+    const s = SPECIES[+b.dataset.i];
+    b.querySelector(".nm").textContent = s[1]; b.querySelector(".sci").textContent = s[0];
+  });
+  document.getElementById("lg").innerHTML = blob(1, "#7A8F86", 1) + blob(8, "#7A8F86", 2) + blob(33, "#7A8F86", 3) + "more sightings";
+
+  addEventListener("load", () => SPECIES.forEach(s => { const im = new Image(); im.src = `img/${s[2]}.webp`; }));
+
+  const pop = document.getElementById("pop"), pi = document.getElementById("pi");
+  let last = null;
+  function open(i, btn) {
+    const [sci, name, file, size, family, look] = SPECIES[i];
+    last = btn;
+    pi.src = `img/${file}.webp`; pi.alt = `Illustration of a ${name}`;
+    pi.style.width = `min(${Math.round(76*size)}vw, ${Math.round(560*size)}px)`;
+    document.getElementById("pn").textContent = name;
+    document.getElementById("ps").innerHTML = `<i>${sci}</i> · ${family}`;
+    document.getElementById("pl").innerHTML = "Look for " + look;
+    pop.classList.add("on"); pop.focus({ preventScroll: true });
+  }
+  function close() { if (!pop.classList.contains("on")) return; pop.classList.remove("on"); if (last) last.focus({ preventScroll: true }); }
+  rows.addEventListener("click", e => { const b = e.target.closest(".sp"); if (b) open(+b.dataset.i, b); });
+  pop.addEventListener("click", close);
+  addEventListener("keydown", e => { if (e.key === "Escape" || (pop.classList.contains("on") && (e.key === "Enter" || e.key === " "))) { e.preventDefault(); close(); } });
+}
+</script>
+</body>
+</html>
